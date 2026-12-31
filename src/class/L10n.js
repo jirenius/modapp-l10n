@@ -92,10 +92,11 @@ class L10n {
 			defaultStr = key.defaultStr();
 			key = key.translationKey();
 		} else {
+			key = this._ns + key;
 			defaultParams = getParams(arguments, 2);
 		}
 
-		return new LocaleStr(this, this._ns + key, defaultStr, defaultParams);
+		return new LocaleStr(this, key, defaultStr, defaultParams);
 	}
 
 	/**

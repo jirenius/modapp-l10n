@@ -46,6 +46,16 @@ describe('L10n', () => {
 			assert.equal(updated.translate(), 'false (disabled)');
 			assert.equal(status.translate(), 'unknown (offline)');
 		});
+
+		it('preserves the translation key when extending a namespaced locale string', () => {
+			const cart = root.namespace('cart');
+			const price = cart.l('price', '{0}', 1);
+			const updated = cart.l(price, 2);
+
+			assert.equal(updated.translationKey(), 'cart.price');
+			assert.equal(updated.translate(), '2');
+			assert.equal(root.namespace('checkout').l(price, 3).translationKey(), 'cart.price');
+		});
 	});
 
 	describe('namespace', () => {
