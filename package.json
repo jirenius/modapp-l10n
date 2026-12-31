@@ -20,7 +20,9 @@
     "build:umd:min": "cross-env BABEL_ENV=es NODE_ENV=production rollup src/index.js --config --file dist/modapp-l10n.min.js",
     "build:docs": "jsdoc2md -f ./src/class/L10n.js -f ./src/interface/LocaleString.js > ./docs/docs.md",
     "eslint": "eslint src/**/*.js",
-    "test": "npm run eslint && node --test"
+    "test": "npm run eslint && npm run test:unit",
+    "test:unit": "node --test \"src/**/*.test.js\"",
+    "coverage": "node --test --experimental-test-coverage \"src/**/*.test.js\""
   },
   "repository": {
     "type": "git",

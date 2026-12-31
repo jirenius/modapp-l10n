@@ -41,11 +41,11 @@ class LocaleStr {
 
 	/**
 	 * Returns a translated string
-	 * @param {*=} params Optional parameters for placeholder replacement.
+	 * @param {...*} params A named parameter object or positional placeholder values.
 	 * @returns {string} Translated string
 	 */
-	translate(params) {
-		return this._l10n.t(this, params);
+	translate(...params) {
+		return this._l10n.t(this, ...params);
 	}
 
 	/**
