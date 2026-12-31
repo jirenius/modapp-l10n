@@ -66,9 +66,11 @@ class L10n {
 			}
 
 			s = s.replace(/{([^}]+)}/g, function (match, idx) {
-				return typeof params[idx] != 'undefined' ?
-					params[idx] :
-					'???';
+				if (idx === 'length' && Array.isArray(params)) return '???';
+				if (!Object.prototype.hasOwnProperty.call(params, idx)) return '???';
+
+				const value = params[idx];
+				return value === undefined ? '???' : value;
 			});
 		}
 

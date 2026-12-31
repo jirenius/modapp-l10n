@@ -27,6 +27,23 @@ describe('L10n', () => {
 			assert.equal(root.t('count', '{count}', { count: 0 }), '0');
 			assert.equal(root.t('count', '{0} of {1}', [ 2, 5 ]), '2 of 5');
 		});
+
+		it('ignores inherited placeholders and preserves explicit named values', () => {
+			const params = Object.create({ name: 'Sam' });
+			params.hasOwnProperty = false;
+			params.length = 0;
+
+			assert.equal(root.t('user', '{name} {constructor} {toString}', params), '??? ??? ???');
+			assert.equal(root.t('values', '{hasOwnProperty} {length}', params), 'false 0');
+		});
+
+		it('ignores array methods and length for positional parameters', () => {
+			const format = '{0} {map} {length}';
+
+			assert.equal(root.t('count', format, 2), '2 ??? ???');
+			assert.equal(root.t('count', format, [ 2 ]), '2 ??? ???');
+			assert.equal(root.l('count', format, 2).translate(), '2 ??? ???');
+		});
 	});
 
 	describe('l', () => {
