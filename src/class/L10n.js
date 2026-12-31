@@ -1,5 +1,14 @@
 import LocaleStr from './LocaleStr.js';
 
+function getParams(args, start) {
+	const first = args[start];
+	// A single object or array already maps placeholder names or indexes to values.
+	if (args.length <= start + 1 && (first === undefined || typeof first === 'object')) {
+		return first;
+	}
+	return Array.prototype.slice.call(args, start);
+}
+
 /**
  * L10n handles localization and translation
  */
@@ -21,10 +30,10 @@ class L10n {
 	}
 
 	/**
-	 * Translates a string and replaces tags with provided object.
+	 * Translates a string and replaces named or positional placeholders.
 	 * @param {string|LocaleString} key Key id of string to translate. It might also be a LocaleString object previously returned from the l method.
-	 * @param {string} [defaultStr] Default string tranlation. Should not be provided if key is a LocaleString.
-	 * @param {object} [params] Params to use on tag replacement
+	 * @param {string} [defaultStr] Default string translation. Omit when key is a LocaleString.
+	 * @param {...*} params A named parameter object or positional placeholder values.
 	 * @returns {string} Translated string.
 	 */
 	t(key, defaultStr, params) {
@@ -49,13 +58,9 @@ class L10n {
 		}
 
 		let s = defaultStr;
-		params = arguments[preParams];
+		params = getParams(arguments, preParams);
 
 		if (typeof params != "undefined" || defaultParams) {
-			if (typeof params == "string") {
-				params = Array.prototype.slice.call(arguments, preParams);
-			}
-
 			if (defaultParams) {
 				params = Object.assign({}, defaultParams, params);
 			}
@@ -74,24 +79,20 @@ class L10n {
 	 * Returns a LocaleString that can be passed to the t method for translation.
 	 * @param {string} key Key id of string to translate.
 	 * @param {string} defaultStr Default string translation.
-	 * @param {object} [defaultParams] Default parameters.
+	 * @param {...*} defaultParams A named parameter object or positional default values.
 	 * @returns {LocaleString} LocaleString
 	 */
 	l(key, defaultStr, defaultParams) {
 		if (this.isLocaleString(key)) {
-			if (typeof defaultStr === 'string') {
-				defaultStr = Array.prototype.slice.call(arguments, 1);
-			}
-
-			defaultParams = key.defaultParams() && defaultStr
-				? Object.assign({}, key.defaultParams(), defaultStr)
-				: key.defaultParams() || defaultStr;
+			const overrides = getParams(arguments, 1);
+			const defaults = key.defaultParams();
+			defaultParams = defaults && overrides
+				? Object.assign({}, defaults, overrides)
+				: defaults || overrides;
 			defaultStr = key.defaultStr();
 			key = key.translationKey();
-		} else if (typeof defaultParams !== 'undefined') {
-			if (typeof defaultParams === 'string') {
-				defaultParams = Array.prototype.slice.call(arguments, 2);
-			}
+		} else {
+			defaultParams = getParams(arguments, 2);
 		}
 
 		return new LocaleStr(this, this._ns + key, defaultStr, defaultParams);

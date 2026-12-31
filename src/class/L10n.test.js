@@ -11,6 +11,38 @@ describe('L10n', () => {
 		root = new L10n(bus);
 	});
 
+	describe('t', () => {
+
+		it('accepts numbers and booleans as the first positional value', () => {
+			assert.equal(root.t('count', '{0} of {1}', 0, 5), '0 of 5');
+			assert.equal(root.t('enabled', '{0}', false), 'false');
+		});
+
+		it('preserves named parameters and arrays passed as a single argument', () => {
+			assert.equal(root.t('count', '{count}', { count: 0 }), '0');
+			assert.equal(root.t('count', '{0} of {1}', [ 2, 5 ]), '2 of 5');
+		});
+	});
+
+	describe('l', () => {
+
+		it('uses positional defaults and accepts partial overrides', () => {
+			const count = root.l('count', '{0} of {1}', 1, 5);
+
+			assert.equal(count.translate(), '1 of 5');
+			assert.equal(count.translate(0), '0 of 5');
+			assert.equal(count.translate(), '1 of 5');
+		});
+
+		it('accepts positional defaults when extending a locale string', () => {
+			const status = root.l('status', '{0} ({1})', 'unknown', 'offline');
+			const updated = root.l(status, false, 'disabled');
+
+			assert.equal(updated.translate(), 'false (disabled)');
+			assert.equal(status.translate(), 'unknown (offline)');
+		});
+	});
+
 	describe('namespace', () => {
 
 		it('prefixes keys without changing the parent', () => {

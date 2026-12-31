@@ -57,8 +57,8 @@ L10n handles localization and translation
 * [L10n](#L10n)
     * _instance_
         * [.locale](#L10n+locale) : <code>string</code>
-        * [.t(key, [defaultStr], [params])](#L10n+t) ⇒ <code>string</code>
-        * [.l(key, defaultStr, [defaultParams])](#L10n+l) ⇒ [<code>LocaleString</code>](#LocaleString)
+        * [.t(key, [defaultStr], ...params)](#L10n+t) ⇒ <code>string</code>
+        * [.l(key, defaultStr, ...defaultParams)](#L10n+l) ⇒ [<code>LocaleString</code>](#LocaleString)
         * [.namespace(namespace)](#L10n+namespace) ⇒ [<code>L10n</code>](#L10n)
         * [.on(events, handler)](#L10n+on)
         * [.off(events, [handler])](#L10n+off)
@@ -75,8 +75,8 @@ Currently set locale language tag
 **Kind**: instance property of [<code>L10n</code>](#L10n)  
 <a name="L10n+t"></a>
 
-### l10n.t(key, [defaultStr], [params]) ⇒ <code>string</code>
-Translates a string and replaces tags with provided object.
+### l10n.t(key, [defaultStr], ...params) ⇒ <code>string</code>
+Translates a string and replaces named or positional placeholders.
 
 **Kind**: instance method of [<code>L10n</code>](#L10n)  
 **Returns**: <code>string</code> - Translated string.  
@@ -84,12 +84,12 @@ Translates a string and replaces tags with provided object.
 | Param | Type | Description |
 | --- | --- | --- |
 | key | <code>string</code> \| [<code>LocaleString</code>](#LocaleString) | Key id of string to translate. It might also be a LocaleString object previously returned from the l method. |
-| [defaultStr] | <code>string</code> | Default string tranlation. Should not be provided if key is a LocaleString. |
-| [params] | <code>object</code> | Params to use on tag replacement |
+| [defaultStr] | <code>string</code> | Default string translation. Omit when key is a LocaleString. |
+| ...params | <code>\*</code> | A named parameter object or positional placeholder values. |
 
 <a name="L10n+l"></a>
 
-### l10n.l(key, defaultStr, [defaultParams]) ⇒ [<code>LocaleString</code>](#LocaleString)
+### l10n.l(key, defaultStr, ...defaultParams) ⇒ [<code>LocaleString</code>](#LocaleString)
 Returns a LocaleString that can be passed to the t method for translation.
 
 **Kind**: instance method of [<code>L10n</code>](#L10n)  
@@ -99,7 +99,7 @@ Returns a LocaleString that can be passed to the t method for translation.
 | --- | --- | --- |
 | key | <code>string</code> | Key id of string to translate. |
 | defaultStr | <code>string</code> | Default string translation. |
-| [defaultParams] | <code>object</code> | Default parameters. |
+| ...defaultParams | <code>\*</code> | A named parameter object or positional default values. |
 
 <a name="L10n+namespace"></a>
 
