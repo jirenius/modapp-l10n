@@ -13,6 +13,11 @@ describe('L10n', () => {
 
 	describe('t', () => {
 
+		it('treats a single null parameter as omitted', () => {
+			assert.equal(root.t('greeting', 'Hello {name}', null), 'Hello {name}');
+			assert.equal(root.t('pair', '{0} and {1}', null, 2), 'null and 2');
+		});
+
 		it('accepts numbers and booleans as the first positional value', () => {
 			assert.equal(root.t('count', '{0} of {1}', 0, 5), '0 of 5');
 			assert.equal(root.t('enabled', '{0}', false), 'false');

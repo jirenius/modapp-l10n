@@ -12,6 +12,14 @@ describe('LocaleStr', () => {
 
 	describe('translate', () => {
 
+		it('preserves placeholders or uses stored defaults when passed null', () => {
+			const greeting = l10n.l('greeting', 'Hello {name}');
+			const welcome = l10n.l('welcome', 'Welcome {name}', { name: 'Sam' });
+
+			assert.equal(greeting.translate(null), 'Hello {name}');
+			assert.equal(welcome.translate(null), 'Welcome Sam');
+		});
+
 		it('forwards all positional arguments in order', () => {
 			const message = l10n.l('progress', '{0} completed {1} of {2} tasks');
 

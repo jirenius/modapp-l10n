@@ -60,7 +60,7 @@ class L10n {
 		let s = defaultStr;
 		params = getParams(arguments, preParams);
 
-		if (typeof params != "undefined" || defaultParams) {
+		if (params != null || defaultParams) {
 			if (defaultParams) {
 				params = Object.assign({}, defaultParams, params);
 			}
