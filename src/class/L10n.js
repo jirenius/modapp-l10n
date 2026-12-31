@@ -103,10 +103,9 @@ class L10n {
 	 * @returns {L10n} An L10n instance.
 	 */
 	namespace(namespace = '') {
-		return new L10n(this._ns && namespace
-			? this._ns + '.' + namespace
-			: this._ns + namespace
-		);
+		// The stored prefix already includes the trailing dot added by the constructor.
+		const ns = namespace ? this._ns + namespace : this._ns.slice(0, -1);
+		return new L10n(this._eventBus, ns);
 	}
 
 	/**
