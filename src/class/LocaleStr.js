@@ -31,9 +31,9 @@ class LocaleStr {
 	}
 
 	/**
-	 * Removes an l10n event handler.
+	 * Removes handlers for the specified events on the underlying L10n instance.
 	 * @param {?string} events One or more space-separated events. Null means any event.
-	 * @param {function} [handler] An optional handler function. The handler will only be remove if it is the same handler.
+	 * @param {function} [handler] The handler to remove. Omit to remove all matching handlers shared by this L10n instance.
 	 */
 	off(events, handler) {
 		this._l10n.off(events, handler);

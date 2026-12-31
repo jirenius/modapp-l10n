@@ -128,14 +128,14 @@ Attaches an event handler function for one or more l10n events.
 <a name="L10n+off"></a>
 
 ### l10n.off(events, [handler])
-Removes an l10n event handler.
+Removes handlers for the specified events.
 
 **Kind**: instance method of [<code>L10n</code>](#L10n)  
 
 | Param | Type | Description |
 | --- | --- | --- |
 | events | <code>string</code> | One or more space-separated events. Null means any event. |
-| [handler] | <code>function</code> | An optional handler function. The handler will only be remove if it is the same handler. |
+| [handler] | <code>function</code> | The handler to remove. Omit or pass null to remove all matching handlers on this instance. |
 
 <a name="L10n+setLocale"></a>
 

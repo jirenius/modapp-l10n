@@ -119,9 +119,9 @@ class L10n {
 	}
 
 	/**
-	 * Removes an l10n event handler.
+	 * Removes handlers for the specified events.
 	 * @param {?string} events One or more space-separated events. Null means any event.
-	 * @param {function} [handler] An optional handler function. The handler will only be remove if it is the same handler.
+	 * @param {?function} [handler] The handler to remove. Omit or pass null to remove all matching handlers on this instance.
 	 */
 	off(events, handler) {
 		this._eventBus.off(this, events, handler, 'l10n');
