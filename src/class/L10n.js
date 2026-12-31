@@ -1,5 +1,14 @@
 import LocaleStr from './LocaleStr.js';
 
+function getParams(args, start) {
+	const first = args[start];
+	// A single object or array already maps placeholder names or indexes to values.
+	if (args.length <= start + 1 && (first === undefined || typeof first === 'object')) {
+		return first;
+	}
+	return Array.prototype.slice.call(args, start);
+}
+
 /**
  * L10n handles localization and translation
  */
@@ -21,10 +30,10 @@ class L10n {
 	}
 
 	/**
-	 * Translates a string and replaces tags with provided object.
+	 * Translates a string and replaces named or positional placeholders.
 	 * @param {string|LocaleString} key Key id of string to translate. It might also be a LocaleString object previously returned from the l method.
-	 * @param {string} [defaultStr] Default string tranlation. Should not be provided if key is a LocaleString.
-	 * @param {object} [params] Params to use on tag replacement
+	 * @param {string} [defaultStr] Default string translation. Omit when key is a LocaleString.
+	 * @param {...*} params A named parameter object or positional placeholder values.
 	 * @returns {string} Translated string.
 	 */
 	t(key, defaultStr, params) {
@@ -49,21 +58,19 @@ class L10n {
 		}
 
 		let s = defaultStr;
-		params = arguments[preParams];
+		params = getParams(arguments, preParams);
 
-		if (typeof params != "undefined" || defaultParams) {
-			if (typeof params == "string") {
-				params = Array.prototype.slice.call(arguments, preParams);
-			}
-
+		if (params != null || defaultParams) {
 			if (defaultParams) {
 				params = Object.assign({}, defaultParams, params);
 			}
 
 			s = s.replace(/{([^}]+)}/g, function (match, idx) {
-				return typeof params[idx] != 'undefined' ?
-					params[idx] :
-					'???';
+				if (idx === 'length' && Array.isArray(params)) return '???';
+				if (!Object.prototype.hasOwnProperty.call(params, idx)) return '???';
+
+				const value = params[idx];
+				return value === undefined ? '???' : value;
 			});
 		}
 
@@ -74,27 +81,24 @@ class L10n {
 	 * Returns a LocaleString that can be passed to the t method for translation.
 	 * @param {string} key Key id of string to translate.
 	 * @param {string} defaultStr Default string translation.
-	 * @param {object} [defaultParams] Default parameters.
+	 * @param {...*} defaultParams A named parameter object or positional default values.
 	 * @returns {LocaleString} LocaleString
 	 */
 	l(key, defaultStr, defaultParams) {
 		if (this.isLocaleString(key)) {
-			if (typeof defaultStr === 'string') {
-				defaultStr = Array.prototype.slice.call(arguments, 1);
-			}
-
-			defaultParams = key.defaultParams() && defaultStr
-				? Object.assign({}, key.defaultParams(), defaultStr)
-				: key.defaultParams() || defaultStr;
+			const overrides = getParams(arguments, 1);
+			const defaults = key.defaultParams();
+			defaultParams = defaults && overrides
+				? Object.assign({}, defaults, overrides)
+				: defaults || overrides;
 			defaultStr = key.defaultStr();
 			key = key.translationKey();
-		} else if (typeof defaultParams !== 'undefined') {
-			if (typeof defaultParams === 'string') {
-				defaultParams = Array.prototype.slice.call(arguments, 2);
-			}
+		} else {
+			key = this._ns + key;
+			defaultParams = getParams(arguments, 2);
 		}
 
-		return new LocaleStr(this, this._ns + key, defaultStr, defaultParams);
+		return new LocaleStr(this, key, defaultStr, defaultParams);
 	}
 
 	/**
@@ -103,10 +107,9 @@ class L10n {
 	 * @returns {L10n} An L10n instance.
 	 */
 	namespace(namespace = '') {
-		return new L10n(this._ns && namespace
-			? this._ns + '.' + namespace
-			: this._ns + namespace
-		);
+		// The stored prefix already includes the trailing dot added by the constructor.
+		const ns = namespace ? this._ns + namespace : this._ns.slice(0, -1);
+		return new L10n(this._eventBus, ns);
 	}
 
 	/**
@@ -119,9 +122,9 @@ class L10n {
 	}
 
 	/**
-	 * Removes an l10n event handler.
+	 * Removes handlers for the specified events.
 	 * @param {?string} events One or more space-separated events. Null means any event.
-	 * @param {function} [handler] An optional handler function. The handler will only be remove if it is the same handler.
+	 * @param {?function} [handler] The handler to remove. Omit or pass null to remove all matching handlers on this instance.
 	 */
 	off(events, handler) {
 		this._eventBus.off(this, events, handler, 'l10n');
